@@ -73,7 +73,8 @@ class Transformer(nn.Module):
         if targets is not None:
             B, T, C = logits.shape
             flat_logits = logits.view(B * T, C)
-            targets = targets.view(B * T).long()
+            # reshape (not view) because target batches are non-contiguous slices
+            targets = targets.reshape(B * T).long()
             loss = F.cross_entropy(flat_logits, targets)
         return logits, loss
 

@@ -205,6 +205,45 @@ python scripts/train_transformer.py
 
 It will start training the model and save the trained model in the `models/` default directory or the directory specified in the configuration file.
 
+### Orchestrated training
+
+The script above runs a single, fixed training loop. For longer runs you can
+instead use the **training orchestrator**, which adds experiment directories,
+checkpointing/resume, configurable learning-rate schedules and pluggable
+logging on top of the same model and data loader:
+
+```bash
+# Fresh run using the defaults in config/config.py
+python -m scripts.run_training
+
+# Override a few settings and use cosine LR with TensorBoard logging
+python -m scripts.run_training \
+    --lr-schedule warmup_cosine --train-steps 20000 \
+    --loggers console jsonl tensorboard
+
+# Resume the latest checkpoint of an existing run
+python -m scripts.run_training --resume --resume-dir runs/transformer_<timestamp>
+```
+
+Each run is written to a self-describing directory:
+
+```
+runs/<experiment_name>_<timestamp>/
+    config.json        # snapshot of the configuration used
+    metadata.json      # status + timestamps + final losses
+    checkpoints/       # latest.pt, best.pt and pruned step checkpoints
+    logs/              # metrics.jsonl (+ TensorBoard / W&B if enabled)
+```
+
+The orchestrator lives in `src/orchestrator/` and is composed of small,
+independent pieces (`scheduler`, `logger`, `experiment`, `checkpoint`,
+`trainer`). Orchestrator-specific options (LR schedule, logging backends,
+checkpoint cadence, gradient clipping, seed, ...) are configured in
+`config/config.py` and can be overridden from the command line — run
+`python -m scripts.run_training --help` for the full list. A CPU-only smoke
+test that exercises the whole pipeline on synthetic data lives at
+`tests/test_orchestrator_smoke.py`.
+
 To generate text using the trained model, run:
 ```bash
 python scripts/generate_text.py --model_path models/your_model.pth --input_text hi

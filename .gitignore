@@ -1,0 +1,22 @@
+# Training run artefacts (created by the orchestrator)
+runs/
+models/
+*.pt
+*.pth
+
+# Datasets / preprocessed data
+data/
+*.h5
+dummy_data.h5
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
